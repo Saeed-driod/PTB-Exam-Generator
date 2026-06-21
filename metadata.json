@@ -1,0 +1,6 @@
+{
+  "name": "PTB Exam Generator",
+  "description": "Generate, attempt, and share custom exam papers for Punjab Textbook Board (PTB) syllabus (Grades 9-12), with offline test generation and cloud-based AI assistance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
