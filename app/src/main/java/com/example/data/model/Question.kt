@@ -19,5 +19,6 @@ data class Question(
     val questionText: String,
     val options: List<String>? = null, // Only for MCQs, size should be 4
     val correctAnswer: String, // Correct option index or answer summary
-    val marks: Int
+    val marks: Int,
+    val category: String = "Textbook Exercise" // "Textbook Exercise", "Conceptual Question (CRQ)", "Comprehensive / Numerical"
 )

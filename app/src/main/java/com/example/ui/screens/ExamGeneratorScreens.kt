@@ -819,6 +819,101 @@ fun TestCustomizerScreen(viewModel: ExamViewModel) {
                         fontSize = 13.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .background(Color(0xFFECFDF5), RoundedCornerShape(8.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Icon(
+                            Icons.Outlined.CheckCircle,
+                            contentDescription = null,
+                            tint = Color(0xFF059669),
+                            modifier = Modifier.size(14.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Authentic Textbook Exercises & Conceptual (CRQ/SLO) Bank",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = Color(0xFF065F46)
+                        )
+                    }
+                }
+            }
+        }
+
+        // Quick Marks Presets
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "BOARD EXAM PATTERN PRESETS",
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    letterSpacing = 0.5.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    // 50 Marks preset (10 MCQs, 10 Short, 4 Long)
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.numMcqs.value = 10
+                            viewModel.numShortQs.value = 10
+                            viewModel.numLongQs.value = 4
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = if (totalMarks == 50) ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        ) else ButtonDefaults.outlinedButtonColors()
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("50 Marks", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("10MCQ • 10SQ • 4LQ", fontSize = 9.sp, color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
+
+                    // 25 Marks preset (5 MCQs, 5 Short, 2 Long)
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.numMcqs.value = 5
+                            viewModel.numShortQs.value = 5
+                            viewModel.numLongQs.value = 2
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = if (totalMarks == 25) ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        ) else ButtonDefaults.outlinedButtonColors()
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("25 Marks", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("5MCQ • 5SQ • 2LQ", fontSize = 9.sp, color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
+
+                    // 75 Marks preset (15 MCQs, 15 Short, 6 Long)
+                    OutlinedButton(
+                        onClick = {
+                            viewModel.numMcqs.value = 15
+                            viewModel.numShortQs.value = 15
+                            viewModel.numLongQs.value = 6
+                        },
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = if (totalMarks == 75) ButtonDefaults.outlinedButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                        ) else ButtonDefaults.outlinedButtonColors()
+                    ) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text("75 Marks", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                            Text("15MCQ • 15SQ • 6LQ", fontSize = 9.sp, color = MaterialTheme.colorScheme.outline)
+                        }
+                    }
                 }
             }
         }
@@ -878,8 +973,8 @@ fun TestCustomizerScreen(viewModel: ExamViewModel) {
         // Q1: MCQs
         item {
             QuestionSelectorBlock(
-                title = "Section-A (MCQs)",
-                subText = "Worth 1 mark each",
+                title = "Section-A (Textbook Exercise MCQs)",
+                subText = "1 mark each • Standard textbook objective questions",
                 count = numMcqs,
                 iconBg = Color(0xFFEFF6FF), // blue
                 iconText = Color(0xFF2563EB),
@@ -891,8 +986,8 @@ fun TestCustomizerScreen(viewModel: ExamViewModel) {
         // Q2: Short Qs
         item {
             QuestionSelectorBlock(
-                title = "Section-B (Short Questions)",
-                subText = "Worth 2 marks each",
+                title = "Section-B (Conceptual & Constructive CRQs)",
+                subText = "2 marks each • Review questions & SLO short responses",
                 count = numShortQs,
                 iconBg = Color(0xFFFFF7ED), // orange/amber
                 iconText = Color(0xFFEA580C),
@@ -904,8 +999,8 @@ fun TestCustomizerScreen(viewModel: ExamViewModel) {
         // Q3: Long Qs
         item {
             QuestionSelectorBlock(
-                title = "Section-C (Theoretical)",
-                subText = "Worth 5 marks each",
+                title = "Section-C (Comprehensive & Numericals)",
+                subText = "5 marks each • Detailed derivations & exercise problems",
                 count = numLongQs,
                 iconBg = Color(0xFFFAF5FF), // purple
                 iconText = Color(0xFF7C3AED),
@@ -1431,8 +1526,33 @@ fun McqCardItem(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
     ) {
         Column(modifier = Modifier.padding(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Q$index",
+                    fontWeight = FontWeight.Black,
+                    fontSize = 13.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFF1F5F9), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = question.category,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF475569)
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Q$index. ${question.questionText}",
+                text = question.questionText,
                 fontWeight = FontWeight.Medium,
                 fontSize = 15.sp,
                 color = MaterialTheme.colorScheme.onSurface
@@ -1524,15 +1644,20 @@ fun SubjectiveQuestionItem(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Q$index. ${question.questionText}",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f)
-                )
+                Box(
+                    modifier = Modifier
+                        .background(Color(0xFFF1F5F9), RoundedCornerShape(6.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = question.category,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF475569)
+                    )
+                }
                 Text(
                     text = "[${question.marks} Marks]",
                     fontSize = 12.sp,
@@ -1540,6 +1665,13 @@ fun SubjectiveQuestionItem(
                     color = MaterialTheme.colorScheme.primary
                 )
             }
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = "Q$index. ${question.questionText}",
+                fontWeight = FontWeight.Bold,
+                fontSize = 15.sp,
+                color = MaterialTheme.colorScheme.onSurface
+            )
             Spacer(modifier = Modifier.height(8.dp))
 
             OutlinedTextField(

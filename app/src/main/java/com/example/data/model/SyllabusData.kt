@@ -654,8 +654,15 @@ object SyllabusData {
         )
     )
 
-    // Pre-populated local high-quality Question Bank aligning core sections of PTB Board Syllabus tests
-    val questionBank = listOf(
+    // Pre-populated local high-quality Question Bank aligning core sections of PTB/NBF Board Syllabus tests
+    val questionBank: List<Question> by lazy {
+        PhysicsQuestions.questions +
+        ChemistryQuestions.questions +
+        MathBiologyQuestions.questions +
+        legacyQuestions
+    }
+
+    private val legacyQuestions = listOf(
         // ==================== 9th GRADE PHYSICS ====================
         // Chapter 1: Physical Quantities and Measurement
         Question(

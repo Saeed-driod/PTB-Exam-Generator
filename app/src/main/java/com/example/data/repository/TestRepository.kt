@@ -3,6 +3,7 @@ package com.example.data.repository
 import android.util.Log
 import com.example.data.local.SavedTestEntity
 import com.example.data.local.TestDao
+import com.example.data.model.ExerciseQuestionGenerator
 import com.example.data.model.ExamPaper
 import com.example.data.model.Question
 import com.example.data.model.QuestionType
@@ -115,75 +116,45 @@ class TestRepository(private val testDao: TestDao) {
         val result = mutableListOf<Question>()
         if (countRequired <= 0) return result
 
-        val activePool = primaryPool.ifEmpty { fallbackPool }
-        
-        if (activePool.isNotEmpty()) {
-            val shuffled = activePool.shuffled()
-            for (i in 0 until countRequired) {
-                val baseQuestion = shuffled[i % shuffled.size]
-                // Clone question to ensure unique ID if repeating
-                result.add(
-                    baseQuestion.copy(
-                        id = "${baseQuestion.id}_copy_${i}_${UUID.randomUUID().toString().take(4)}"
-                    )
-                )
-            }
-        } else {
-            // Synthesize standard templates dynamically if question database holds no data for this subject
-            val chapterId = selectedChapters.firstOrNull() ?: 1
-            val chapterName = selectedChapterNames.firstOrNull() ?: "Chapter $chapterId"
-            
-            for (i in 1..countRequired) {
-                when (type) {
-                    QuestionType.MCQ -> {
-                        result.add(
-                            Question(
-                                id = "synth_mcq_${classLevel}_${subjectName}_${chapterId}_$i",
-                                classLevel = classLevel,
-                                subject = subjectName,
-                                chapterId = chapterId,
-                                chapterName = chapterName,
-                                type = QuestionType.MCQ,
-                                questionText = "This is a customized multiple-choice practice question $i for $subjectName (Chapter: $chapterName)?",
-                                options = listOf("Standard Option A", "Standard Option B", "Standard Option C", "Standard Option D"),
-                                correctAnswer = "0",
-                                marks = 1
-                            )
-                        )
-                    }
-                    QuestionType.SHORT -> {
-                        result.add(
-                            Question(
-                                id = "synth_short_${classLevel}_${subjectName}_${chapterId}_$i",
-                                classLevel = classLevel,
-                                subject = subjectName,
-                                chapterId = chapterId,
-                                chapterName = chapterName,
-                                type = QuestionType.SHORT,
-                                questionText = "Explain the fundamental principles of $subjectName related to $chapterName (Short Practice Q$i).",
-                                correctAnswer = "This is a standard template answer for short question $i. In PTB exams, students are expected to write 2-3 concise lines describing the law, formula, and units.",
-                                marks = 2
-                            )
-                        )
-                    }
-                    QuestionType.LONG -> {
-                        result.add(
-                            Question(
-                                id = "synth_long_${classLevel}_${subjectName}_${chapterId}_$i",
-                                classLevel = classLevel,
-                                subject = subjectName,
-                                chapterId = chapterId,
-                                chapterName = chapterName,
-                                type = QuestionType.LONG,
-                                questionText = "Draft a comprehensive essay detailing $chapterName concept $i within $subjectName. Include diagrams and mathematical derivations where necessary.",
-                                correctAnswer = "This is a comprehensive PTB answer guideline. Long answers should contain: 1. Introduction, 2. Diagram / Apparatus, 3. Mathematical Equation, 4. Conclusion. This template represents active curriculum standards.",
-                                marks = 5
-                            )
-                        )
-                    }
-                }
+        val usedQuestionTexts = mutableSetOf<String>()
+
+        // 1. First priority: Add distinct questions from the selected chapters (primaryPool)
+        val shuffledPrimary = primaryPool.shuffled()
+        for (q in shuffledPrimary) {
+            val key = q.questionText.trim().lowercase()
+            if (result.size < countRequired && !usedQuestionTexts.contains(key)) {
+                usedQuestionTexts.add(key)
+                result.add(q)
             }
         }
+
+        // 2. Second priority (if more questions needed): Synthesize unique, non-repeating exercise and CRQ questions
+        // for the selected chapters without ANY duplication!
+        var synthIndex = 0
+        val targetChapterCount = selectedChapters.size.coerceAtLeast(1)
+        while (result.size < countRequired && synthIndex < 100) {
+            val chIdx = synthIndex % targetChapterCount
+            val chapterId = selectedChapters.getOrNull(chIdx) ?: 1
+            val chapterName = selectedChapterNames.getOrNull(chIdx) ?: "Chapter $chapterId"
+
+            val uniqueQ = ExerciseQuestionGenerator.generateUniqueExerciseQuestion(
+                classLevel = classLevel,
+                subjectName = subjectName,
+                chapterId = chapterId,
+                chapterName = chapterName,
+                type = type,
+                existingTexts = usedQuestionTexts,
+                index = synthIndex
+            )
+
+            val key = uniqueQ.questionText.trim().lowercase()
+            if (!usedQuestionTexts.contains(key)) {
+                usedQuestionTexts.add(key)
+                result.add(uniqueQ)
+            }
+            synthIndex++
+        }
+
         return result
     }
 
